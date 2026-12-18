@@ -1,0 +1,5 @@
+const express=require('express');const {db,id,fail,validId,roomFields}=require('../config/memoryStore');const router=express.Router();
+router.get('/',(q,s)=>s.json(db.rooms));router.post('/',(q,s,n)=>{try{const x={...roomFields(q.body||{}),id:id(),createdAt:new Date()};db.rooms.push(x);s.status(201).json(x)}catch(e){n(e)}});
+router.get('/:id',(q,s,n)=>{if(!validId(q.params.id))return n(fail(400,'Invalid room ID'));const x=db.rooms.find(x=>x.id===q.params.id);if(!x)return n(fail(404,'Room not found'));s.json(x)});
+router.put('/:id',(q,s,n)=>{try{if(!validId(q.params.id))throw fail(400,'Invalid room ID');const i=db.rooms.findIndex(x=>x.id===q.params.id);if(i<0)throw fail(404,'Room not found');db.rooms[i]={...roomFields(q.body||{},db.rooms[i]),id:q.params.id};s.json(db.rooms[i])}catch(e){n(e)}});
+router.delete('/:id',(q,s,n)=>{if(!validId(q.params.id))return n(fail(400,'Invalid room ID'));const i=db.rooms.findIndex(x=>x.id===q.params.id);if(i<0)return n(fail(404,'Room not found'));db.rooms.splice(i,1);db.bookings=db.bookings.filter(b=>b.roomId!==q.params.id);s.json({message:'Room deleted'})});module.exports=router;
