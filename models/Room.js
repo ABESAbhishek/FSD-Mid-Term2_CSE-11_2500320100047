@@ -1,0 +1,2 @@
+const mongoose=require('mongoose');
+module.exports=mongoose.model('Room',new mongoose.Schema({roomNumber:{type:String,required:true,unique:true,trim:true},roomType:{type:String,enum:['Single','Double','Deluxe'],required:true},pricePerNight:{type:Number,required:true,min:1},capacity:{type:Number,required:true,min:1},amenities:{type:[String],default:[]},status:{type:String,enum:['Available','Maintenance'],default:'Available'},createdAt:{type:Date,default:Date.now}}));
